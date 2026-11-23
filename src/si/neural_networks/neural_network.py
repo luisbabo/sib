@@ -222,7 +222,7 @@ class NeuralNetwork(Model):
             raise ValueError("No metric specified for the neural network.")
 
 
-if __name__ == '__main__':
+"""if __name__ == '__main__':
     from si.data.dataset import Dataset
     from si.neural_networks.layers import Layer, DenseLayer, Dropout
     from si.neural_networks.activation import TanhActivation, SoftmaxActivation
@@ -265,4 +265,41 @@ if __name__ == '__main__':
     out2 = net.predict(dataset)
     print(out2[:3])
 
-    print(net.score(dataset))
+    print(net.score(dataset))"""
+
+
+if __name__ == '__main__':
+    import numpy as np
+    from si.data.dataset import Dataset
+    from si.neural_networks.layers import DenseLayer
+    from si.neural_networks.activation_layer import ReLUActivation, SigmoidActivation
+    from si.neural_networks.losses import BinaryCrossEntropy
+    from si.neural_networks.optimizers import SGD
+    from si.metrics.accuracy import accuracy
+    
+    from si.model_selection.cross_validation import k_fold_cross_validation
+
+    np.random.seed(42)
+    X_falso = np.random.rand(100, 32)
+    y_falso = np.random.randint(0, 2, size=100)
+    dataset = Dataset(X=X_falso, y=y_falso)
+
+    net = NeuralNetwork(epochs=100, batch_size=16, optimizer=SGD, learning_rate=0.01, verbose=True,
+                        loss=BinaryCrossEntropy, metric=accuracy)
+    
+    n_features = dataset.X.shape[1]
+    
+    net.add(DenseLayer(16, (n_features,)))
+    net.add(ReLUActivation())
+    
+    net.add(DenseLayer(8))
+    net.add(ReLUActivation())
+    
+    net.add(DenseLayer(1))
+    net.add(SigmoidActivation())
+
+    print("\nk-fold cross validation...")
+    scores = k_fold_cross_validation(model=net, dataset=dataset, cv=5)
+    
+    print(f"\nScores: {scores}")
+    print(f"Accuracy média: {np.mean(scores):.4f}")

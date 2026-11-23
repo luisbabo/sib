@@ -30,14 +30,14 @@ def stratified_train_test_split(dataset: Dataset, test_size: float = 0.2, random
     if random_state is not None:
         np.random.seed(random_state)
         
-    # 1. Obter as classes únicas e a contagem de amostras de cada uma
+    # Obter as classes únicas e a contagem de amostras de cada uma
     labels, counts = np.unique(dataset.y, return_counts=True)
     
-    # 2. Inicializar listas vazias para os índices de treino e teste
+    # Inicializar listas vazias para os índices de treino e teste
     train_idxs = []
     test_idxs = []
     
-    # 3. Iterar sobre as classes únicas
+    # Iterar sobre as classes únicas
     for label, count in zip(labels, counts):
         # 4. Calcular o número de amostras de teste para a classe atual
         n_test = int(count * test_size)
@@ -45,14 +45,13 @@ def stratified_train_test_split(dataset: Dataset, test_size: float = 0.2, random
         # Obter todos os índices do dataset onde a classe corresponde à classe atual
         class_idxs = np.where(dataset.y == label)[0]
         
-        # 5. Baralhar e selecionar os índices para teste
         permutations = np.random.permutation(class_idxs)
         test_idxs.extend(permutations[:n_test])
         
-        # 6. Adicionar os restantes índices aos de treino
+        # Adicionar os restantes índices aos de treino
         train_idxs.extend(permutations[n_test:])
         
-    # 7. Após o ciclo, extrair os dados e criar os Datasets de treino e teste
+    # Após o ciclo, extrair os dados e criar os Datasets de treino e teste
     train_x = dataset.X[train_idxs]
     train_y = dataset.y[train_idxs]
     
@@ -62,5 +61,30 @@ def stratified_train_test_split(dataset: Dataset, test_size: float = 0.2, random
     train_dataset = Dataset(X=train_x, y=train_y, features=dataset.features, label=dataset.label)
     test_dataset = Dataset(X=test_x, y=test_y, features=dataset.features, label=dataset.label)
     
-    # 8. Retornar os datasets de treino e teste
+    # Retornar os datasets de treino e teste
     return train_dataset, test_dataset
+
+
+
+def k_fold_indices(dataset, cv: int = 5, seed: int = None) -> list:
+    """
+    Gera os índices de treino e teste para validação cruzada K-Fold.
+    """
+    if seed is not None:
+        np.random.seed(seed)
+        
+    num_samples = dataset.X.shape[0]
+    indices = np.random.permutation(num_samples)
+    
+    # Divide os índices em 'cv' partes (folds)
+    folds = np.array_split(indices, cv)
+    
+    train_test_indices = []
+    
+    for i in range(cv):
+        test_idx = folds[i]
+        # Os índices de treino são todos os restantes (junta as outras partes)
+        train_idx = np.concatenate([folds[j] for j in range(cv) if j != i])
+        train_test_indices.append((train_idx, test_idx))
+        
+    return train_test_indices
