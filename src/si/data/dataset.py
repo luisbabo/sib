@@ -128,6 +128,67 @@ class Dataset:
         }
         return pd.DataFrame.from_dict(data, orient="index", columns=self.features)
 
+    def dropna(self):
+        """
+        Removes all samples that contain at least one null value (NaN).
+        The y vector is updated by removing the entries of the removed samples.
+
+        Returns
+        -------
+        self: Dataset
+            The modified Dataset object
+        """
+        mask = ~np.any(np.isnan(self.X), axis=1)
+        self.X = self.X[mask]
+        if self.y is not None:
+            self.y = self.y[mask]
+        return self
+
+    def fillna(self, value):
+        """
+        Replaces all null values (NaN) of each feature with a value, the mean or the median of that feature.
+
+        Parameters
+        ----------
+        value: float or 'mean' or 'median'
+            The value used to replace the null values
+
+        Returns
+        -------
+        self: Dataset
+            The modified Dataset object
+        """
+        if isinstance(value, str):
+            if value == 'mean':
+                fill_values = np.nanmean(self.X, axis=0)
+            elif value == 'median':
+                fill_values = np.nanmedian(self.X, axis=0)
+            else:
+                raise ValueError("value must be a float, 'mean' or 'median'")
+        else:
+            fill_values = np.full(self.X.shape[1], float(value))
+        self.X = np.where(np.isnan(self.X), fill_values, self.X)
+        return self
+
+    def remove_by_index(self, index: int):
+        """
+        Removes a sample by its index. The y vector is updated by removing the entry of that sample.
+
+        Parameters
+        ----------
+        index: int
+            The index of the sample to remove
+
+        Returns
+        -------
+        self: Dataset
+            The modified Dataset object
+        """
+        self.X = np.delete(self.X, index, axis=0)
+        if self.y is not None:
+            self.y = np.delete(self.y, index, axis=0)
+        return self
+
     @classmethod
     def from_dataframe(cls, df: pd.DataFrame, label: str = None):
         """
