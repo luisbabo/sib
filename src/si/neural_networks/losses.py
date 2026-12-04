@@ -91,7 +91,7 @@ class CategoricalCrossEntropy(LossFunction):
         Calcula a derivada da função de custo em ordem às previsões.
         Fórmula: dL/dY = - (Y / Y*)
         """
-        # Nota do guião: usar np.clip para evitar divisão por 0
+        # usar np.clip para evitar divisão por 0
         p = np.clip(y_pred, 1e-15, 1 - 1e-15)
         
         # Tradução da fração algébrica do diapositivo
